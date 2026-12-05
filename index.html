@@ -1,0 +1,1454 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#fdf8f2" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" />
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
+<link rel="manifest" href="./manifest.json" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+<meta name="referrer" content="no-referrer" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="피클 비서실 · 우리 가족 대시보드" />
+<meta property="og:description" content="피클이 일하는 3D 비서실에서 보는 우리 집 등원·알림·가족 대시보드" />
+<meta property="og:image" content="https://haruru201.github.io/family-dashboard/room.jpg" />
+<meta property="og:url" content="https://haruru201.github.io/family-dashboard/" />
+<title>피클 비서실 · 우리 가족 대시보드</title>
+<style>
+  :root{
+    --bg:#f6f0e6; --card:#fffdf9; --card2:#fbf6ec;
+    --ink:#2f3037; --ink2:#4a4b55; --muted:#8b8592;
+    --line:#efe4d2; --line2:#e6d8c1;
+    --sky:#3fa9d8; --sky-soft:#e9f7fe; --sky-deep:#2b8cb8;
+    --coral:#ef7a5f; --coral-soft:#fff1ec;
+    --mint:#3f9d74; --mint-soft:#eaf7f0;
+    --sun:#e9a92b; --sun-soft:#fff7e3;
+    --lav:#7d76c9; --lav-soft:#f1efff;
+    --rose:#d9534f; --rose-soft:#fdeceb;
+    --radius:26px; --shadow:0 10px 30px rgba(74,60,40,.07), 0 2px 6px rgba(74,60,40,.04);
+    --font:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font); background:var(--bg); color:var(--ink);
+    line-height:1.55; letter-spacing:-.01em;
+    padding:16px 14px 40px; font-size:16px;
+    background-image:radial-gradient(circle at 12% 4%, #fff9ef 0, transparent 42%),
+                     radial-gradient(circle at 88% 0%, #eef9ff 0, transparent 38%);
+    background-attachment:fixed;
+  }
+  body.big{font-size:18px}
+  .wrap{max-width:1160px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  a{color:var(--sky-deep)}
+  button{font-family:inherit;cursor:pointer}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 20px;margin-bottom:14px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .logo{width:48px;height:48px;flex:0 0 auto;border-radius:16px;background:linear-gradient(160deg,#e9f7fe,#dff1fd);
+        display:grid;place-items:center;border:1px solid #d7eefb}
+  .brand h1{font-size:1.28em;font-weight:800;letter-spacing:-.03em;line-height:1.25}
+  .brand p{font-size:.78em;color:var(--muted);font-weight:600}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .clock{text-align:right;line-height:1.2}
+  .clock .d{font-size:.76em;color:var(--muted);font-weight:700}
+  .clock .t{font-size:1.5em;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .nextchip{display:flex;align-items:center;gap:8px;background:var(--sky-soft);border:1px solid #d5eefb;
+            color:var(--sky-deep);border-radius:999px;padding:8px 14px;font-size:.8em;font-weight:700;white-space:nowrap}
+  .nextchip b{font-variant-numeric:tabular-nums}
+  .icon-btn{border:1px solid var(--line2);background:var(--card2);color:var(--ink2);border-radius:12px;
+            padding:8px 12px;font-size:.78em;font-weight:700}
+  .icon-btn[aria-pressed="true"]{background:var(--sun-soft);border-color:#f2dcae;color:#a5741a}
+
+  /* ---------- tabs ---------- */
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px;margin-bottom:16px;background:var(--card);
+           border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);scrollbar-width:none;
+           position:sticky;top:8px;z-index:20;backdrop-filter:blur(6px)}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{flex:1 0 auto;border:0;background:transparent;color:var(--muted);font-weight:800;font-size:.86em;
+       padding:11px 16px;border-radius:14px;white-space:nowrap;transition:.18s}
+  .tab:hover{background:var(--card2);color:var(--ink2)}
+  .tab[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:0 4px 12px rgba(47,48,55,.18)}
+
+  /* ---------- hero ---------- */
+  .hero{padding:10px 10px 0;margin:0 auto 16px;max-width:840px;overflow:hidden;position:relative}
+  .room-stage{position:relative;aspect-ratio:1/1;max-width:820px;margin:0 auto;border-radius:20px;overflow:hidden;
+              background:#fdf8f2;isolation:isolate}
+  .room-img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .bubble{position:absolute;right:3.5%;top:5%;width:min(38%,330px);background:#fff;border:1px solid #e3f0f9;
+          border-radius:18px;padding:11px 14px;box-shadow:0 10px 22px rgba(63,169,216,.16);
+          font-size:clamp(11px,1.45vw,14px);font-weight:700;color:#2b4a5c;opacity:0;transform:translateY(6px) scale(.96);
+          transition:.22s cubic-bezier(.2,.8,.3,1);pointer-events:none;line-height:1.45}
+  .bubble.show{opacity:1;transform:none}
+  .bubble::after{content:"";position:absolute;left:18px;bottom:-8px;width:14px;height:14px;background:#fff;
+                 border-right:1px solid #e3f0f9;border-bottom:1px solid #e3f0f9;transform:rotate(45deg);border-radius:0 0 3px 0}
+  @media(max-width:640px){.bubble{left:3%;right:3%;top:auto;bottom:3%;width:auto;padding:8px 11px;font-size:11px;box-shadow:0 6px 16px rgba(63,169,216,.14)}
+    .bubble::after{display:none}}
+  .bubble .who{display:block;font-size:.72em;color:var(--sky);font-weight:800;letter-spacing:.02em;margin-bottom:2px}
+  .room-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 8px 14px}
+  .pill{border:1px solid var(--line2);background:var(--card2);color:var(--ink2);border-radius:999px;
+        padding:8px 14px;font-size:.8em;font-weight:700;transition:.15s}
+  .pill:hover{background:#fff;border-color:#e0cfb4;transform:translateY(-1px)}
+  .pill.on{background:var(--sky-soft);border-color:#cfeafa;color:var(--sky-deep)}
+  .hint{font-size:.74em;color:var(--muted);font-weight:600;margin-left:auto}
+  .hint b{color:var(--ink2)}
+
+  /* hotspots over the 3D room photo */
+  .hotspot{position:absolute;padding:0;border:0;background:transparent;border-radius:16px;cursor:pointer;
+           -webkit-tap-highlight-color:transparent;
+           transition:background .18s, box-shadow .18s, transform .18s}
+  .hotspot::before{content:"";position:absolute;inset:0;border-radius:inherit;
+           border:2px dashed rgba(63,169,216,0);transition:border-color .18s}
+  .hotspot:hover,.hotspot:focus-visible{background:rgba(63,169,216,.13);
+           box-shadow:0 0 0 2px rgba(63,169,216,.55) inset, 0 8px 22px rgba(63,169,216,.20)}
+  .hotspot:hover::before,.hotspot:focus-visible::before{border-color:rgba(255,255,255,.85)}
+  .hotspot:focus-visible{outline:none}
+  .hotspot:active{transform:scale(.985)}
+  .hotspot::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 9px);
+           transform:translate(-50%,5px);background:rgba(47,48,55,.94);color:#fff;
+           font-size:.68em;font-weight:800;letter-spacing:-.01em;line-height:1.2;
+           padding:7px 11px;border-radius:10px;white-space:nowrap;
+           opacity:0;pointer-events:none;transition:.16s;z-index:6;box-shadow:0 6px 16px rgba(0,0,0,.16)}
+  .hotspot:hover::after,.hotspot:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+  .hs-cal::after{bottom:auto;top:calc(100% + 9px);transform:translate(-50%,-5px)}
+  .hs-cal:hover::after,.hs-cal:focus-visible::after{transform:translate(-50%,0)}
+  .hs-blocks::after{left:auto;right:0;transform:translateY(5px)}
+  .hs-blocks:hover::after,.hs-blocks:focus-visible::after{transform:none}
+  @media(hover:none){.hotspot::after{display:none}}
+  .hotspot.pop{animation:tap .5s ease-out}
+  @keyframes tap{0%{box-shadow:0 0 0 0 rgba(63,169,216,.55)}100%{box-shadow:0 0 0 20px rgba(63,169,216,0)}}
+  .hs-cal{left:43.8%;top:12.5%;width:22.2%;height:25.5%;border-radius:12px}
+  .hs-monitor{left:23%;top:43%;width:19%;height:20.5%;border-radius:12px}
+  .hs-pickle{left:39.5%;top:33%;width:17%;height:25.5%;border-radius:50% 50% 42% 42%}
+  .hs-blocks{left:64.8%;top:45.5%;width:26.5%;height:38.5%;border-radius:18px}
+  .room-stage .bubble{z-index:7}
+
+  /* ---------- generic section bits ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:700px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);
+        display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:inherit;transition:.16s}
+  .stat:hover{transform:translateY(-2px);border-color:#e3d4bb}
+  .stat .ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+  .stat .k{font-size:.72em;color:var(--muted);font-weight:700}
+  .stat .v{font-size:1.02em;font-weight:800;letter-spacing:-.02em}
+  .stat .v small{font-size:.72em;font-weight:700;color:var(--muted)}
+
+  .cols{display:grid;grid-template-columns:1.1fr .9fr;gap:16px;margin-bottom:16px}
+  @media(max-width:900px){.cols{grid-template-columns:1fr}}
+  section.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .p-head{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .p-head h2{font-size:1.02em;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .tag{font-size:.7em;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--sky-soft);color:var(--sky-deep)}
+  .tag.warn{background:var(--coral-soft);color:#c0522f}
+  .tag.mint{background:var(--mint-soft);color:var(--mint)}
+  .tag.lav{background:var(--lav-soft);color:var(--lav)}
+  .tag.sun{background:var(--sun-soft);color:#a5741a}
+  .p-head .sp{margin-left:auto;font-size:.75em;color:var(--muted);font-weight:700}
+
+  /* timeline */
+  .tl{list-style:none;display:flex;flex-direction:column;gap:2px}
+  .tl li{display:flex;gap:12px;padding:9px 0;position:relative}
+  .tl .tm{flex:0 0 62px;font-size:.78em;font-weight:800;color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:1px}
+  .tl .dot{flex:0 0 10px;width:10px;height:10px;border-radius:50%;background:#dfe9f1;margin-top:6px;position:relative}
+  .tl li.now .dot{background:var(--sky);box-shadow:0 0 0 4px rgba(63,169,216,.16)}
+  .tl li.past .dot{background:#e6e1d8}
+  .tl li:not(:last-child) .dot::after{content:"";position:absolute;left:4px;top:12px;width:2px;height:calc(100% + 14px);background:#f0e8da}
+  .tl .body{min-width:0}
+  .tl .body strong{display:block;font-size:.92em;font-weight:800;letter-spacing:-.02em}
+  .tl .body span{display:block;font-size:.78em;color:var(--muted);font-weight:600}
+  .tl li.past .body strong,.tl li.past .tm{color:#a9a3ad;text-decoration:line-through;text-decoration-thickness:1px}
+  .empty{font-size:.85em;color:var(--muted);padding:10px 0}
+
+  /* week strip */
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+  @media(max-width:760px){.week{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:430px){.week{grid-template-columns:repeat(3,1fr)}}
+  .day{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:9px 9px 10px;font-size:.72em;min-height:96px}
+  .day .dw{font-weight:800;font-size:1.02em;display:flex;justify-content:space-between;align-items:center;gap:4px}
+  .day .dw i{font-style:normal;font-size:.86em;color:var(--muted);font-weight:700}
+  .day .wx{color:var(--sky-deep);font-weight:800;font-size:.92em;margin:2px 0 3px}
+  .day .ev{color:var(--ink2);font-weight:700;line-height:1.35}
+  .day .ev em{font-style:normal;color:var(--coral);font-weight:800}
+  .day.today{background:#fff;border-color:#bfe3f6;box-shadow:0 0 0 3px rgba(63,169,216,.09)}
+  .day.sun .dw{color:#d05a4b}
+  .day.sat .dw{color:#2f7fb5}
+
+  /* weather */
+  .wx-main{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;
+           background:linear-gradient(135deg,#eef9ff 0%,#fdf6ea 100%);border:1px solid #e2eff8;margin-bottom:12px}
+  .wx-main .big-ico{font-size:2.1em;line-height:1}
+  .wx-main .t{font-size:2em;font-weight:800;letter-spacing:-.04em;line-height:1.05}
+  .wx-main .s{font-size:.76em;color:var(--muted);font-weight:700}
+  .wx-main .meta{margin-left:auto;text-align:right;font-size:.76em;color:var(--ink2);font-weight:700;line-height:1.7}
+  .wx-main .meta b{font-weight:800}
+  .wx-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  @media(max-width:760px){.wx-days{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:430px){.wx-days{grid-template-columns:repeat(3,1fr)}}
+  .wx-day.weekend{background:var(--lav-soft);border-color:#e2dcf7}
+  .wx-day{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:7px 6px;text-align:center;font-size:.7em}
+  .wx-day .dd{font-weight:800;color:var(--ink2)}
+  .wx-day .ii{font-size:1.5em;line-height:1.2}
+  .wx-day .tt{font-weight:800}
+  .wx-day .pp{color:var(--sky-deep);font-weight:700}
+  .attrib{font-size:.66em;color:var(--muted);margin-top:10px;line-height:1.6}
+  .attrib a{color:var(--muted);text-decoration:underline}
+
+  /* checklist */
+  .check{list-style:none;display:flex;flex-direction:column;gap:7px}
+  .check li{display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:13px;background:var(--card2);
+            border:1px solid var(--line);transition:.15s}
+  .check li:hover{background:#fff}
+  .check input{appearance:none;-webkit-appearance:none;width:20px;height:20px;border:2px solid #d8c9b0;border-radius:7px;
+               flex:0 0 auto;margin-top:1px;cursor:pointer;position:relative;background:#fff;transition:.15s}
+  .check input:checked{background:var(--mint);border-color:var(--mint)}
+  .check input:checked::after{content:"";position:absolute;left:5px;top:2px;width:5px;height:10px;
+                              border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg)}
+  .check label{font-size:.86em;font-weight:700;cursor:pointer;line-height:1.4}
+  .check label small{display:block;font-weight:600;color:var(--muted);font-size:.82em}
+  .check li.done label{color:#a9a3ad;text-decoration:line-through}
+  .bar{height:8px;border-radius:99px;background:#f0e8da;overflow:hidden;margin:4px 0 12px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#7fd0ee,#3f9d74);width:0;transition:width .35s}
+
+  /* kindergarten tab */
+  .kg-banner{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;
+             background:linear-gradient(135deg,#fff4e4,#eef9ff);border:1px solid #f0e2cc;margin-bottom:16px}
+  .kg-banner .b1{font-size:.72em;font-weight:800;color:#a5741a;letter-spacing:.02em}
+  .kg-banner h3{font-size:1em;font-weight:800}
+  .kg-banner p{font-size:.8em;color:var(--ink2);font-weight:600}
+  .kg-banner .tooth{margin-left:auto;font-size:1.7em}
+  .kg-days{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  @media(max-width:980px){.kg-days{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.kg-days{grid-template-columns:1fr}}
+  .kg{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:var(--shadow);
+      display:flex;flex-direction:column;gap:9px;position:relative;overflow:hidden}
+  .kg.today{border-color:#bfe3f6;box-shadow:0 0 0 3px rgba(63,169,216,.1),var(--shadow)}
+  .kg.stain{border-color:#f4c8b8}
+  .kg .kh{display:flex;align-items:center;gap:8px}
+  .kg .kh .d{font-size:1.06em;font-weight:800}
+  .kg .kh .d i{font-style:normal;font-size:.78em;color:var(--muted);font-weight:700;margin-left:3px}
+  .kg .kh .w{margin-left:auto;font-size:.72em;font-weight:800;color:var(--sky-deep)}
+  .dress{display:inline-flex;align-items:center;gap:5px;font-size:.78em;font-weight:800;padding:5px 11px;border-radius:999px;
+         background:var(--sky-soft);color:var(--sky-deep);align-self:flex-start}
+  .dress.warn{background:var(--coral-soft);color:#c0522f}
+  .dress.gray{background:#f3f0ea;color:#7d7566}
+  .kg .row{font-size:.78em;color:var(--ink2);font-weight:600;line-height:1.5}
+  .kg .row b{color:var(--muted);font-size:.92em;font-weight:800;display:block;margin-bottom:1px}
+  .kg .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:auto}
+  .mini{font-size:.7em;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--mint-soft);color:var(--mint)}
+  .mini.warn{background:var(--coral-soft);color:#c0522f}
+  .mini.blue{background:var(--sky-soft);color:var(--sky-deep)}
+  .mini.apron{background:var(--lav-soft);color:var(--lav)}
+  .rules{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+  @media(max-width:860px){.rules{grid-template-columns:1fr}}
+  .rule{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+  .rule>b{display:block;font-size:.86em;font-weight:800;margin-bottom:4px}
+  .rule p{font-size:.78em;color:var(--ink2);font-weight:600;line-height:1.5}
+
+  /* ---------- 12월 유치원 일정표 (접이식) ---------- */
+  .dec{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+  .dec>summary{list-style:none;cursor:pointer;padding:15px 18px;-webkit-tap-highlight-color:transparent;transition:background .15s}
+  .dec>summary::-webkit-details-marker{display:none}
+  .dec>summary:hover{background:var(--card2)}
+  .dec>summary:focus-visible{outline:2px solid var(--sky);outline-offset:-3px}
+  .dec-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .dec-top h2{font-size:1.02em;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+  .dec-tog{margin-left:auto;font-size:.74em;font-weight:800;color:var(--sky-deep);background:var(--sky-soft);
+           border:1px solid #d5eefb;border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .dec-tog .t-close{display:none}
+  .dec[open] .dec-tog .t-open{display:none}
+  .dec[open] .dec-tog .t-close{display:inline}
+  .dec-sum{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .dec-chip{font-size:.7em;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--card2);
+            border:1px solid var(--line2);color:var(--ink2);white-space:nowrap}
+  .dec-chip.star{background:var(--coral-soft);border-color:#f6d3c7;color:#c0522f}
+  .dec-chip.vac{background:var(--lav-soft);border-color:#e2dcf7;color:var(--lav)}
+  .dec-body{padding:2px 18px 18px}
+  .dec-virt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#fff7e3,#fdf6ea);
+            border:1px solid #f2e2c4;border-radius:16px;padding:11px 14px;margin-bottom:14px}
+  .dec-virt b{font-size:.8em;font-weight:800;color:#a5741a;white-space:nowrap}
+  .dec-virt span{font-size:.78em;font-weight:600;color:var(--ink2)}
+  .dec-wk{margin-bottom:10px}
+  .dec-dh{font-size:.7em;font-weight:800;color:var(--muted);letter-spacing:.02em;margin-bottom:5px}
+  .dec-days{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  @media(max-width:820px){.dec-days{grid-template-columns:1fr}}
+  .dec-day{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:8px 10px;
+           display:flex;flex-direction:column;gap:2px;font-size:.72em;line-height:1.4;min-height:66px}
+  .dec-day>b{display:flex;align-items:center;gap:5px;font-size:1.08em;font-weight:800;color:var(--ink);
+             font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin-bottom:2px}
+  .dec-day>b i{font-style:normal;font-size:.86em;font-weight:700;color:var(--muted)}
+  .dec-day span{display:block;font-weight:600;color:var(--ink2)}
+  .dec-day .hit{font-weight:800;color:#c0522f}
+  .dec-day .hit::before{content:"★ ";font-size:.9em}
+  .dec-day .note{color:#aaa39a;font-weight:600}
+  .dec-day.holiday{background:var(--lav-soft);border-color:#e2dcf7}
+  .dec-day.vac{background:linear-gradient(150deg,#fff5ef,#fffdf9);border-color:#f5c9b9}
+  @media(max-width:820px){
+    .dec-day{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:3px 8px}
+    .dec-day>b{flex:0 0 74px;margin-bottom:0}
+    .dec-day span{flex:1 1 100%;padding-left:74px}
+    .dec-day span:first-of-type{padding-top:0}
+    .dec-dh{margin:0 0 4px}
+  }
+  @media(max-width:430px){
+    .dec>summary{padding:13px 14px}
+    .dec-body{padding:2px 14px 16px}
+    .dec-top h2{font-size:.96em;gap:6px}
+    .dec-tog{font-size:.7em;padding:5px 10px}
+    .dec-day{padding:7px 9px;font-size:.7em}
+    .dec-day>b{flex:0 0 64px}
+    .dec-day span{padding-left:64px}
+    .dec-foot{padding:11px 12px}
+  }
+  .dec-foot{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:7px;margin-top:12px;
+            background:var(--lav-soft);border:1px solid #e2dcf7;border-radius:16px;padding:12px 14px}
+  .dec-foot .f1{grid-column:1/-1;font-size:.8em;font-weight:800;color:var(--lav)}
+  .dec-foot div{font-size:.76em;font-weight:700;color:var(--ink2)}
+  .dec-foot div b{color:var(--ink);font-weight:800}
+
+  /* alerts tab */
+  .filters{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+  .f{border:1px solid var(--line2);background:var(--card);color:var(--ink2);border-radius:999px;padding:7px 14px;
+     font-size:.78em;font-weight:800;transition:.15s}
+  .f:hover{border-color:#dfcbaa}
+  .f.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .alerts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(max-width:820px){.alerts{grid-template-columns:1fr}}
+  .alert{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);
+         display:flex;gap:12px;transition:.16s}
+  .alert:hover{transform:translateY(-2px);border-color:#e6d5b9}
+  .alert .em{width:40px;height:40px;flex:0 0 auto;border-radius:13px;background:var(--card2);display:grid;place-items:center;font-size:20px;border:1px solid var(--line)}
+  .alert .ac{min-width:0;flex:1}
+  .alert h4{font-size:.92em;font-weight:800;letter-spacing:-.02em;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .alert .when{font-size:.74em;font-weight:800;color:var(--sky-deep);background:var(--sky-soft);border-radius:8px;padding:2px 7px;white-space:nowrap}
+  .alert .when.past{color:#9a949e;background:#f2efe9}
+  .alert .when.today{color:#c0522f;background:var(--coral-soft)}
+  .alert p{font-size:.78em;color:var(--muted);font-weight:600;margin-top:3px;line-height:1.5}
+  .alert .rule-txt{font-size:.72em;font-weight:800;color:#b3a48c;margin-top:5px;letter-spacing:.01em}
+  .none{font-size:.85em;color:var(--muted);padding:14px}
+
+  /* kids tab */
+  .kids{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:16px}
+  @media(max-width:760px){.kids{grid-template-columns:1fr}}
+  .kid{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .kid .bubble-ico{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;margin-bottom:10px}
+  .kid h3{font-size:1.06em;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .kid h3 .sub{font-size:.7em;font-weight:800;color:var(--muted)}
+  .kid ul{list-style:none;margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .kid li{font-size:.8em;color:var(--ink2);font-weight:600;display:flex;gap:7px;line-height:1.45}
+  .kid li b{color:var(--ink);font-weight:800}
+  .kid li .k{color:var(--muted);font-weight:800;flex:0 0 64px;font-size:.95em}
+  .scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:16px;border:1px solid var(--line);background:var(--card)}
+  table{border-collapse:collapse;width:100%;font-size:.78em;min-width:560px}
+  th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:var(--card2);font-weight:800;color:var(--muted);font-size:.94em;position:sticky;top:0}
+  tr:last-child td{border-bottom:0}
+  tr.hl td{background:#effaf4;font-weight:800}
+  tr.hl td:first-child{box-shadow:inset 3px 0 0 var(--mint)}
+  .done-td{color:#a9a3ad}
+  .memos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+  @media(max-width:860px){.memos{grid-template-columns:1fr}}
+  .memo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+  .memo b{display:block;font-size:.84em;font-weight:800;margin-bottom:4px}
+  .memo p{font-size:.78em;color:var(--ink2);font-weight:600;line-height:1.55}
+
+  /* ---------- 등원 가이드 · 날씨 · 복장 ---------- */
+  section.guide{margin-bottom:16px}
+  .guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:10px}
+  @media(max-width:430px){.guide-grid{grid-template-columns:1fr}}
+  .guide-wkend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+  .guide-cap{display:flex;align-items:center;gap:8px;margin:14px 0 8px;font-size:.78em;font-weight:800;color:var(--ink2)}
+  .guide-cap:first-child{margin-top:0}
+  .guide-cap span{font-size:.92em;font-weight:700;color:var(--muted)}
+  .guide-cap::after{content:"";flex:1;height:1px;background:var(--line)}
+  .g-col{background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:13px 14px;
+         display:flex;flex-direction:column;gap:7px}
+  .g-col.today{background:linear-gradient(150deg,#fff5ef,#fffdf9);border-color:#f5c9b9;box-shadow:0 0 0 3px rgba(232,124,90,.12)}
+  .g-col.next{background:linear-gradient(150deg,#eef9ff,#fffdf8);border-color:#cfe7f7;box-shadow:0 0 0 3px rgba(63,169,216,.10)}
+  .g-col.weekend{background:linear-gradient(150deg,#f5f2ff,#fffdf9);border-color:#e2dcf7}
+  .g-date{display:flex;align-items:center;gap:6px;font-size:.92em;font-weight:800;letter-spacing:-.02em;flex-wrap:wrap}
+  .g-date i{font-style:normal;font-size:.84em;color:var(--muted);font-weight:700}
+  .g-date .sub{font-size:.74em;font-weight:700;color:var(--muted);margin-left:auto}
+  .g-badge{font-size:.7em;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sky-soft);color:var(--sky-deep)}
+  .g-badge.today{background:var(--coral-soft);color:#c0522f}
+  .g-badge.now{background:#fff;color:#c0522f;box-shadow:0 0 0 1px #f5c9b9 inset}
+  .g-badge.holiday{background:#f3f0ea;color:#7d7566}
+  .g-badge.weekend{background:var(--lav-soft);color:var(--lav)}
+  .g-col .dress{align-self:flex-start}
+  .g-row{font-size:.76em;font-weight:600;color:var(--ink2);line-height:1.5}
+  .g-row b{display:block;font-size:.88em;font-weight:800;color:var(--muted);margin-bottom:1px}
+  .g-row.prep{background:var(--lav-soft);border:1px dashed #e2dcf7;border-radius:11px;padding:6px 9px;color:#4e4795;font-weight:800}
+  .g-row.prep b{color:var(--lav)}
+  .g-row.due{background:var(--coral-soft);border:1px dashed #f6d3c7;border-radius:11px;padding:6px 9px;color:#c0522f;font-weight:800}
+  .g-row.due b{color:#c0522f}
+  .g-wx{font-size:.76em;font-weight:700;color:var(--sky-deep);line-height:1.45;
+        background:#fff;border:1px solid #dcecf7;border-radius:12px;padding:7px 10px}
+  .g-wx b{display:block;font-size:.88em;font-weight:800;color:var(--muted);margin-bottom:1px}
+  .g-wx .t{font-size:1.18em;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+  .g-wx .s{display:block;font-weight:700;color:var(--ink2);font-size:.94em}
+  .g-outfit{margin-top:auto;background:#fff;border:1px dashed #d7e6f2;border-radius:13px;padding:9px 11px;
+            font-size:.78em;font-weight:700;color:#2b4a5c;line-height:1.5}
+  .g-outfit b{display:block;font-size:.88em;color:var(--sky-deep);margin-bottom:2px}
+  .g-chips{display:flex;flex-wrap:wrap;gap:5px}
+  .week-key{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .week-key>b{font-size:.76em;font-weight:800;color:var(--muted);margin-right:2px}
+  .key{font-size:.72em;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--card2);
+       border:1px solid var(--line);color:var(--ink2)}
+  .key.warn{background:var(--coral-soft);border-color:#f6d3c7;color:#c0522f}
+  .key.mint{background:var(--mint-soft);border-color:#cfeadd;color:var(--mint)}
+  .key.blue{background:var(--sky-soft);border-color:#d5eefb;color:var(--sky-deep)}
+  .key.apron{background:var(--lav-soft);border-color:#e2dcf7;color:var(--lav)}
+
+  /* ---------- 다가올 일정 ---------- */
+  section.up{margin-bottom:16px}
+  .up-list{list-style:none;display:grid;grid-template-columns:1fr;gap:7px}
+  @media(min-width:1000px){.up-list{grid-template-columns:1fr 1fr}}
+  .up-list li{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:12px;
+              padding:9px 12px;border-radius:15px;background:var(--card2);border:1px solid var(--line)}
+  .up-list li:hover{background:#fff}
+  .up-list li.soon{background:#fff;border-color:#bfe3f6;box-shadow:0 0 0 3px rgba(63,169,216,.08)}
+  .up-list .dd{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
+  .up-list .dd b{font-size:.9em;font-weight:800;letter-spacing:-.01em}
+  .up-list .dd span{font-size:.64em;font-weight:700;color:var(--muted);white-space:nowrap}
+  .up-list .dd.today b{color:#c0522f}
+  .up-list .bd{min-width:0}
+  .up-list .bd strong{display:flex;align-items:center;gap:6px;font-size:.9em;font-weight:800;letter-spacing:-.02em}
+  .up-list .bd small{display:block;font-size:.76em;font-weight:600;color:var(--muted);line-height:1.4}
+  .up-list .tag2{font-size:.7em;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--sky-soft);
+                 color:var(--sky-deep);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .up-list .tag2.warn{background:var(--coral-soft);color:#c0522f}
+  .up-list .tag2.mint{background:var(--mint-soft);color:var(--mint)}
+  .up-list .tag2.lav{background:var(--lav-soft);color:var(--lav)}
+  @media(max-width:620px){.up-list li{grid-template-columns:54px 1fr;gap:9px}.up-list .tag2{display:none}}
+  .up-none{font-size:.84em;color:var(--muted);padding:10px 2px}
+
+  footer.foot{text-align:center;font-size:.72em;color:var(--muted);font-weight:600;margin-top:22px;line-height:1.8}
+  footer.foot b{color:var(--ink2)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .fadein{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top card">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="30" height="30" viewBox="0 0 40 40">
+          <rect x="7" y="2" width="26" height="6.4" rx="3.2" fill="#86d8f7" stroke="#4fb3dd" stroke-width="1.2"/>
+          <rect x="11.5" y="10.4" width="17" height="6.4" rx="3.2" fill="#86d8f7" stroke="#4fb3dd" stroke-width="1.2"/>
+          <circle cx="20" cy="28" r="10.4" fill="#86d8f7" stroke="#4fb3dd" stroke-width="1.4"/>
+          <circle cx="16.3" cy="27.6" r="1.45" fill="#26404f"/>
+          <circle cx="23.7" cy="27.6" r="1.45" fill="#26404f"/>
+          <path d="M17.6 31.4q2.4 2.1 4.8 0" fill="none" stroke="#26404f" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h1>피클 비서실</h1>
+        <p>우리 가족 비서실 · 우리 동네</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <div class="clock">
+        <div class="d" id="todayDate">2026년 11월 30일 월요일</div>
+        <div class="t" id="clock">--:--</div>
+      </div>
+      <div class="nextchip" id="nextChip" title="가장 가까운 알림">
+        <span aria-hidden="true">⏰</span><span>다음 알림 <b id="nextChipText">—</b></span>
+      </div>
+      <button class="icon-btn" id="bigBtn" aria-pressed="false" title="글자 크게 보기">가+</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="비서실 섹션">
+    <button class="tab" role="tab" id="tb-today"  aria-controls="tab-today"  aria-selected="true"  data-tab="tab-today">🌤 오늘·이번 주</button>
+    <button class="tab" role="tab" id="tb-kinder" aria-controls="tab-kinder" aria-selected="false" data-tab="tab-kinder">🎒 등원·식단</button>
+    <button class="tab" role="tab" id="tb-alerts" aria-controls="tab-alerts" aria-selected="false" data-tab="tab-alerts">🔔 예정 알림 <span id="alertCount" class="tag" style="margin-left:4px">17</span></button>
+    <button class="tab" role="tab" id="tb-kids"   aria-controls="tab-kids"   aria-selected="false" data-tab="tab-kids">🩺 건강·가족</button>
+  </nav>
+
+  <main>
+    <!-- ============ TODAY ============ -->
+    <section id="tab-today" role="tabpanel" aria-labelledby="tb-today">
+      <div class="hero card">
+        <div class="room-stage">
+          <img class="room-img" src="./room.jpg" width="1100" height="1100"
+               alt="피클이 일하는 3D 아이소메트릭 비서실 — 책상 위 모니터와 키보드, 벽에 걸린 달력, 오른쪽 원목 블록 놀이 공간" />
+          <button type="button" class="hotspot hs-cal" data-goto="tab-kinder"
+                  data-tip="벽 달력 · 이번 주 등원·식단 보기" aria-label="벽 달력 — 이번 주 등원·식단 보기"></button>
+          <button type="button" class="hotspot hs-monitor" data-goto="tab-alerts"
+                  data-tip="모니터 · 예정 알림 보기" aria-label="모니터 — 예정 알림 보기"></button>
+          <button type="button" class="hotspot hs-pickle" id="pickle"
+                  data-tip="피클 · 말 걸어보기" aria-label="피클에게 말 걸기"></button>
+          <button type="button" class="hotspot hs-blocks" data-goto="tab-kids"
+                  data-tip="원목 블록 놀이방 · 건강·가족 보기" aria-label="원목 블록 놀이방 — 건강·가족 보기"></button>
+          <div class="bubble" id="bubble" role="status" aria-live="polite">
+            <span class="who">피클</span><span id="bubbleText">엄마, 오늘도 잘 부탁해!</span>
+          </div>
+        </div>
+        <div class="room-controls">
+          <button class="pill on" data-bubble="hello">👋 인사</button>
+          <button class="pill" data-bubble="today">📌 오늘 남은 일</button>
+          <button class="pill" data-bubble="week">🎒 이번 주 주의</button>
+          <span class="hint">방 안의 <b>달력·모니터·블록</b>을 눌러도 이동해요 · <b>피클</b>을 눌러보세요</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <button class="stat" data-goto="tab-alerts">
+          <span class="ico" style="background:var(--coral-soft)">🔔</span>
+          <span><span class="k">오늘 남은 알림</span><br><span class="v" id="statToday">—</span></span>
+        </button>
+        <button class="stat" data-goto="tab-kinder">
+          <span class="ico" style="background:var(--sun-soft)">👕</span>
+          <span><span class="k">이번 주 이염 주의</span><br><span class="v" id="statStain">—</span></span>
+        </button>
+        <button class="stat" data-goto="tab-alerts">
+          <span class="ico" style="background:var(--mint-soft)">🫧</span>
+          <span><span class="k">켜져 있는 알림</span><br><span class="v" id="statActive">—</span></span>
+        </button>
+      </div>
+
+      <div class="cols">
+        <section class="panel">
+          <div class="p-head">
+            <h2>🗓 오늘의 타임라인</h2>
+            <span class="tag" id="todayTag">12/5 (토)</span>
+          </div>
+          <ul class="tl" id="todayList"></ul>
+          <p class="empty" id="todayEmpty" hidden>오늘 남은 알림은 없어. 푹 쉬어도 좋아 — 다음 알림은 아래에 있어!</p>
+        </section>
+
+        <section class="panel">
+          <div class="p-head">
+            <h2>✅ 오늘 챙길 것</h2>
+            <span class="sp" id="checkCount">0 / 3</span>
+          </div>
+          <div class="bar"><i id="checkBar"></i></div>
+          <ul class="check" id="checkList"></ul>
+          <p class="attrib">오늘(12/5) 것만 모았어 — 내일 이후 일정은 아래 <b>다가올 일정</b>에 있어. 체크는 이 기기에만 저장돼.</p>
+        </section>
+      </div>
+
+      <section class="panel" style="margin-bottom:16px">
+        <div class="p-head">
+          <h2>📆 이번 주 흐름</h2>
+          <span class="tag lav">12/5 – 12/11</span>
+          <span class="sp">날씨 · 복장 · 알림 한눈에</span>
+        </div>
+        <div class="week" id="weekStrip"></div>
+        <p class="empty" style="margin-top:12px">오늘(12/5)은 <b>토요일</b> — 아침 4° 흐림, <b>11시부터 비</b>가 와서 오후 4시엔 강하게 쏟아져(90%). 아침 8시 <b>축구학원 결제</b>, 낮 12시 <b>첫째 친구 생일파티</b>(선물·포장 챙기기), 밤 8시 <b>딸기케이크 예약</b> — 나갈 땐 방수 겉옷에 장우산. 내일(12/6)은 새벽 비가 그치고 낮 12°, 9시 <b>분유 사기·이유식 두 칸</b>에 <b>보나츠 옷 구매</b>까지. 다음 주는 월~목 흐리고 약한 비, 금요일(12/11)은 구름 많고 낮엔 비가 없어. <b>12/13(일) 아침 -2°</b>까지 떨어지니 다음 주말 패딩 준비.</p>
+      </section>
+
+      <section class="panel up" aria-labelledby="upH">
+        <div class="p-head">
+          <h2 id="upH">📅 다가올 일정</h2>
+          <span class="tag lav" id="upTag">—</span>
+          <span class="sp">날짜순 · D-day 자동 계산</span>
+        </div>
+        <ul class="up-list" id="upList"></ul>
+        <p class="attrib">오늘 날짜 기준으로 지난 일정은 자동으로 빠져. 매주 반복되는 알림은 <b>예정 알림</b> 탭에서 볼 수 있어.</p>
+      </section>
+
+      <section class="panel guide" aria-labelledby="guideH">
+        <div class="p-head">
+          <h2 id="guideH">🎒 이번 주 등원 가이드 · 👕 추천 옷차림 · 🍱 식단</h2>
+          <span class="tag sun" id="guideTag">월~금 + 주말 일주일 한눈에</span>
+          <span class="sp">주간 예보 매일 14:00 최신화</span>
+        </div>
+        <div class="guide-cap">평일 등원 <span>12/7(월) ~ 12/11(금)</span></div>
+        <div class="guide-grid" id="guideGrid"></div>
+        <div class="guide-cap">주말 <span>12/5(토) ~ 12/6(일)</span></div>
+        <div class="guide-wkend" id="guideWkend"></div>
+        <div class="week-key" id="weekKey"></div>
+        <p class="attrib">
+          등원 가이드: 유치원 주간교육계획안·식단표 기준 · 날씨 기준 <b>2026-12-05 07:05</b> ·
+          <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener">&#63743; Weather</a>
+          · 대기질 <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea · 한국환경공단</a> (우리 동네 측정소)<br>
+          주간 예보는 <b>매일 오후 2시(주말은 아침 7시)</b>에 최신 예보로 다시 채워지고, 가장 최신 등원 안내는 그 알림으로 와.<br>
+          다음 주(12/7~12/11)는 주간교육계획안·식단표로 확정됐어 — 월 축구복·화/목 체육복·<b>수 동복 체육복+앞치마</b>(현장학습)·금 원복. 카레·짜장 이염 메뉴와 오후 간식 계란은 12/7~12/11 모두 없어.
+        </p>
+      </section>
+
+      <section class="panel" style="margin-bottom:16px">
+        <div class="p-head">
+          <h2>🌤 날씨 &amp; 미세먼지</h2>
+          <span class="tag sun" id="wxTag">우리 동네 · 12/5</span>
+          <span class="sp">이번 주 예보는 위 등원 가이드에 있어</span>
+        </div>
+        <div class="wx-main">
+          <div class="big-ico" id="wxIcon">☁️</div>
+          <div>
+            <div class="t" id="wxTemp">4°</div>
+            <div class="s" id="wxDesc">흐림 · 체감 3°</div>
+          </div>
+          <div class="meta">
+            <div>오늘 <b>3° / 10°</b></div>
+            <div>습도 <b>90%</b> · 바람 <b>7km/h</b> 동</div>
+            <div>미세먼지 <b style="color:var(--mint)">좋음</b> <span style="color:var(--muted)">PM10 26 · PM2.5 24 (초미세먼지 보통)</span></div>
+          </div>
+        </div>
+        <div class="wx-days" id="wxDays"></div>
+        <p class="attrib">
+          기준 2026-12-05 07:05 · <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener">&#63743; Weather</a>
+          · 대기질 <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea · 한국환경공단</a> (우리 동네 측정소, 06:00 기준)<br>
+          이 화면에 담긴 날씨는 그 시점 저장본이라, 최신 날씨는 매일 오후 2시 등원 알림으로 와.
+        </p>
+      </section>
+    </section>
+
+    <!-- ============ KINDER ============ -->
+    <section id="tab-kinder" role="tabpanel" aria-labelledby="tb-kinder" hidden>
+      <div class="kg-banner">
+        <div>
+          <div class="b1">12월 2주차 · 생활주제</div>
+          <h3>차가운 겨울 풍경 즐기기</h3>
+          <p>유치원 6세 반 · 첫째</p>
+        </div>
+        <div style="margin-left:auto;text-align:right">
+          <div class="b1">🪥 공통 준비물</div>
+          <h3>새 칫솔 1개 <span style="color:var(--coral)">이름 꼭 기재</span></h3>
+          <p>12월엔 새 칫솔로 교체 — 잊지 말고 이름 써줘</p>
+        </div>
+      </div>
+      <section class="panel guide" style="margin-bottom:16px">
+        <div class="p-head">
+          <h2>🎒 이번 주 등원 가이드 · 일주일 한눈에</h2>
+          <span class="tag sun">12/7(월) ~ 12/11(금)</span>
+          <span class="sp">오늘·내일 하이라이트 · 주간 예보 매일 14:00 최신화</span>
+        </div>
+        <div class="guide-cap">평일 등원 <span>복장 · 활동 · 식단 · 날씨 · 추천 옷차림</span></div>
+        <div class="guide-grid" id="kindGuide"></div>
+        <div class="guide-cap">주말 <span>12/5(토) ~ 12/6(일)</span></div>
+        <div class="guide-wkend" id="kindWkend"></div>
+        <div class="week-key" id="kindKey"></div>
+        <p class="attrib">위 <b>오늘·이번 주</b> 탭과 같은 내용이야 — 어느 탭에서 봐도 이번 주 등원 준비가 빠짐없이 보이게 했어.</p>
+      </section>
+      <div class="rules">
+        <div class="rule">
+          <b>🥚 계란 알레르기</b>
+          <p>점심·빵·쿠킹은 빼고 <b>오후 간식</b>만 확인해. 오늘·내일은 주말이라 유치원 간식이 없고, 다음 주(12/7~12/11) 오후 간식은 치즈케이크·바나나·핫도그·로제스파게티·야채죽까지 <b>계란 없이 안전</b>해.</p>
+        </div>
+        <div class="rule">
+          <b>🍜 이염 주의</b>
+          <p>카레·짜장·하이라이스가 나오는 날은 어두운 옷. 가장 최근은 12/2(수) <b>한돈자장</b>이었고, 다음 주(12/7~12/11)도 <b>카레·짜장 메뉴가 없어</b> 이염 걱정 없어.</p>
+        </div>
+        <div class="rule">
+          <b>⚽ 월요일 규칙</b>
+          <p>월요일은 하원 후 축구 학원이라, 다른 행사가 없으면 <b>축구복(원복)</b>으로 등원해.</p>
+        </div>
+        <div class="rule">
+          <b>👩‍🍳 수요일 규칙</b>
+          <p>매주 수요일은 <b>English Cooking</b> 있는 날 — 보통 자유복에 <b>앞치마</b>를 챙겨. 다음 수요일 12/9(수)는 〈토마토 깍두기〉이고 <b>건강체험관 현장학습</b>이 있어, 자유복 대신 <b>동복 체육복</b>으로 등원해.</p>
+        </div>
+      </div>
+      <p class="attrib" style="margin-top:14px">근거: 키즈노트 주간교육계획안·식단표(12/4 금요일 갱신) · 등원 가이드와 주간 예보는 매일 14:00(주말은 07:00)에 최신 내용으로 다시 정리돼.</p>
+
+      <details class="dec" id="decCalendar">
+        <summary>
+          <div class="dec-top">
+            <h2>📅 12월 유치원 일정표 <span class="tag lav">첫째 반(6세) 기준</span></h2>
+            <span class="dec-tog"><span class="t-open">펼쳐보기 ▾</span><span class="t-close">접기 ▴</span></span>
+          </div>
+          <div class="dec-sum">
+            <span class="dec-chip star">12/8 소방훈련</span>
+            <span class="dec-chip star">12/9 건강체험</span>
+            <span class="dec-chip star">12/17 6세 캐롤</span>
+            <span class="dec-chip star">12/24 방학식</span>
+            <span class="dec-chip vac">12/25~1/7 방학</span>
+          </div>
+        </summary>
+        <div class="dec-body">
+          <div class="dec-virt">
+            <b>12월 인성덕목 · 감사</b>
+            <span>“감사란 고마운 마음을 표현하는 인사입니다.”</span>
+          </div>
+
+          <div class="dec-wk">
+            <div class="dec-dh">1주차 · 11/30(월) ~ 12/4(금)</div>
+            <div class="dec-days">
+              <div class="dec-day">
+                <b>11/30 <i>월</i></b>
+                <span class="note">타 반 건강체험</span>
+              </div>
+              <div class="dec-day">
+                <b>12/1 <i>화</i></b>
+                <span>탈무드영재교육2 탱그램</span>
+                <span>달리꿈 과학</span>
+              </div>
+              <div class="dec-day">
+                <b>12/2 <i>수</i></b>
+                <span>English Cooking</span>
+                <span>식빵트리 만들기</span>
+              </div>
+              <div class="dec-day">
+                <b>12/3 <i>목</i></b>
+                <span class="note">타 반 소방서 체험</span>
+              </div>
+              <div class="dec-day">
+                <b>12/4 <i>금</i></b>
+                <span class="note">타 반 건강체험</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dec-wk">
+            <div class="dec-dh">2주차 · 12/7(월) ~ 12/11(금)</div>
+            <div class="dec-days">
+              <div class="dec-day">
+                <b>12/7 <i>월</i></b>
+                <span class="note">타 반 건강·소방서 체험</span>
+              </div>
+              <div class="dec-day">
+                <b>12/8 <i>화</i></b>
+                <span class="hit">119안전센터와 함께하는 소방합동훈련 (전체)</span>
+              </div>
+              <div class="dec-day">
+                <b>12/9 <i>수</i></b>
+                <span class="hit">English Cooking &lt;토마토 깍두기&gt;</span>
+                <span class="hit">건강체험관 현장학습 (첫째 반)</span>
+                <span class="note">동복 체육복 · 앞치마</span>
+              </div>
+              <div class="dec-day">
+                <b>12/10 <i>목</i></b>
+                <span class="hit">탈무드영재교육1 · 합이 “10”</span>
+                <span class="note">타 반 소방서 체험</span>
+              </div>
+              <div class="dec-day">
+                <b>12/11 <i>금</i></b>
+                <span class="hit">신호등 토론 — 다른 친구 의견 존중하기</span>
+                <span class="hit">정원교육 화분 · 직업체험</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dec-wk">
+            <div class="dec-dh">3주차 · 12/14(월) ~ 12/18(금)</div>
+            <div class="dec-days">
+              <div class="dec-day">
+                <b>12/14 <i>월</i></b>
+                <span class="hit">함께하는 애국조회</span>
+                <span class="hit">나만의 새해 달력 만들기</span>
+              </div>
+              <div class="dec-day">
+                <b>12/15 <i>화</i></b>
+                <span class="note">꼬마산타 캐롤 day (7세)</span>
+              </div>
+              <div class="dec-day">
+                <b>12/16 <i>수</i></b>
+                <span class="hit">English Cooking &lt;산타크로스&gt;</span>
+              </div>
+              <div class="dec-day">
+                <b>12/17 <i>목</i></b>
+                <span class="hit">꼬마산타 영어노래 &amp; 캐롤부르기 day (6세)</span>
+              </div>
+              <div class="dec-day">
+                <b>12/18 <i>금</i></b>
+                <span class="note">꼬마산타 캐롤 day (5세)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dec-wk">
+            <div class="dec-dh">4주차 · 12/21(월) ~ 12/25(금)</div>
+            <div class="dec-days">
+              <div class="dec-day">
+                <b>12/21 <i>월</i></b>
+                <span class="hit">Christmas festivities3 · 겨울 눈꽃 축제</span>
+              </div>
+              <div class="dec-day">
+                <b>12/22 <i>화</i></b>
+                <span class="hit">Christmas festivities2 · 산타할아버지 만나고 싶어요</span>
+                <span class="hit">신입생 친구들 환영</span>
+              </div>
+              <div class="dec-day">
+                <b>12/23 <i>수</i></b>
+                <span class="hit">Christmas festivities1 · 크리스마스 용품 만들기</span>
+              </div>
+              <div class="dec-day vac">
+                <b>12/24 <i>목</i></b>
+                <span class="hit">겨울방학식</span>
+                <span class="hit">우리반 놀이DAY</span>
+              </div>
+              <div class="dec-day holiday">
+                <b>12/25 <i>금</i></b>
+                <span>🎄 성탄절 · 겨울방학 시작</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dec-foot">
+            <div class="f1">❄️ 겨울방학 안내</div>
+            <div>방학식 · <b>12/24(목)</b></div>
+            <div>겨울방학 · <b>12/25 ~ 1/7</b></div>
+            <div>돌봄운영 · <b>1/5 ~ 1/7</b></div>
+            <div>전체 개학 · <b>1/8(금)</b></div>
+          </div>
+          <p class="attrib">★는 첫째 반(6세) 해당 일정, 흐린 글씨는 타 반·타 연령 일정이야.<br>근거: 유치원 12월 일정표(2026-11-30) · 원 내부 사정에 따라 달라질 수 있어.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ ALERTS ============ -->
+    <section id="tab-alerts" role="tabpanel" aria-labelledby="tb-alerts" hidden>
+      <div class="p-head" style="margin-bottom:12px">
+        <h2 style="font-size:1.1em">🔔 켜져 있는 알림 <span class="tag mint" id="activeTag">17개</span></h2>
+        <span class="sp">일시정지된 알림은 빼고 세었어</span>
+      </div>
+      <div class="filters" id="filters">
+        <button class="f on" data-filter="all">전체</button>
+        <button class="f" data-filter="today">오늘</button>
+        <button class="f" data-filter="week">이번 주</button>
+        <button class="f" data-filter="month">12월</button>
+        <button class="f" data-filter="routine">반복 루틴</button>
+      </div>
+      <div class="alerts" id="alerts"></div>
+    </section>
+
+    <!-- ============ KIDS ============ -->
+    <section id="tab-kids" role="tabpanel" aria-labelledby="tb-kids" hidden>
+      <div class="kids">
+        <article class="kid">
+          <div class="bubble-ico" style="background:#e9f7fe">⚽</div>
+          <h3>첫째 <span class="sub">6세</span></h3>
+          <ul>
+            <li><span class="k">생일</span><span>2021년 11월 24일</span></li>
+            <li><span class="k">유치원</span><span>유치원 <b>6세 반</b></span></li>
+            <li><span class="k">검진</span><span>12/2(수) 15:30 영유아 검진 <span style="color:var(--muted)">(지남)</span></span></li>
+            <li><span class="k">월요일</span><span>하원 후 <b>축구 학원</b> — 축구 가방 챙기기</span></li>
+            <li><span class="k">주의</span><span><b>계란 알레르기</b> — 오후 간식만 체크</span></li>
+            <li><span class="k">이번 주</span><span>12/5(토) 12:00 친구 생일파티</span></li>
+          </ul>
+        </article>
+        <article class="kid">
+          <div class="bubble-ico" style="background:#f1efff">🍼</div>
+          <h3>둘째 <span class="sub">아기</span></h3>
+          <ul>
+            <li><span class="k">생일</span><span>2026년 3월 13일 <span style="color:var(--muted)">(검진표 기준 추정)</span></span></li>
+            <li><span class="k">검진</span><span>1·2차 완료 · <b>3차 12/13부터</b> (12/2 검진은 첫째)</span></li>
+            <li><span class="k">알림</span><span>2027-02-12 3차 예약 알림 예약됨</span></li>
+            <li><span class="k">팁</span><span>문진표는 The건강보험 앱에서 미리 작성</span></li>
+          </ul>
+        </article>
+      </div>
+
+      <section class="panel" style="margin-bottom:16px">
+        <div class="p-head">
+          <h2>🩺 둘째 영유아 검진 일정</h2>
+          <span class="tag lav">종료 2달 전 알림</span>
+        </div>
+        <div class="scroll-x">
+          <table>
+            <thead><tr><th>구분</th><th>권장 월령</th><th>검진 기간</th><th>마감일</th><th>예약 알림</th><th>상태</th></tr></thead>
+            <tbody id="chkTable"></tbody>
+          </table>
+        </div>
+        <p class="attrib">근거: 국민건강보험공단 영유아 검진표(2026-11-10) · 다음 알림 <b>2027-02-12 10:00</b><br>12/2(수) 15:30 검진은 <b>첫째</b> 것 — 이 표는 둘째 검진 일정이야.</p>
+      </section>
+
+      <div class="memos">
+        <div class="memo">
+          <b>🥚 오후 간식 계란 체크</b>
+          <p>계란은 오후 간식만 확인해. 전날 14:00 등원 안내에 위험한 날만 표시돼.</p>
+        </div>
+        <div class="memo">
+          <b>🎒 유치원 준비물</b>
+          <p>12월 칫솔 교체 — <b>이름 기재</b>. 결석·지각은 키즈노트 알림장으로 미리.</p>
+        </div>
+        <div class="memo">
+          <b>🏠 가족 메모</b>
+          <p>우리 동네 거주 · 할머니댁은 지방. KTX는 서울역에서 출발해.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <b>피클 비서실</b> · 방은 피클의 3D 비서실이야 · 데이터 기준 <b>2026-12-05 07:05</b> · 켜져 있는 알림 <b id="footActive">17개</b><br>
+    일정은 <b>피클의 알림 목록</b>에서, 등원·식단은 키즈노트 주간계획안에서 자동으로 채워져.
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------------------------------------------------------------- data */
+  const NOW = new Date();
+  const WD = ["일","월","화","수","목","금","토"];
+  const pad = n => String(n).padStart(2,"0");
+  const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  const at = (s, hh, mm) => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d, hh, mm); };
+  const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const dayDiff = (a,b) => Math.round((startOfDay(a)-startOfDay(b))/86400000);
+
+  function nextWeekly(days, hh, mm){
+    for(let i=0;i<8;i++){
+      const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()+i);
+      if(days.indexOf(d.getDay()) === -1) continue;
+      const c = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm);
+      if(c > NOW) return c;
+    }
+    return null;
+  }
+
+  // 그 달의 첫 평일(월~금)
+  function firstWeekdayOf(y, m){
+    const d = new Date(y, m, 1);
+    while(d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() + 1);
+    return d;
+  }
+  // 매달 첫 평일 전날 18:00 · 당일 08:00 중 가장 가까운 다음
+  function nextFirstWeekdayPair(){
+    for(let k=0;k<4;k++){
+      const b = new Date(NOW.getFullYear(), NOW.getMonth()+k, 1);
+      const fw = firstWeekdayOf(b.getFullYear(), b.getMonth());
+      const eve = new Date(fw.getFullYear(), fw.getMonth(), fw.getDate()-1, 18, 0);
+      const day = new Date(fw.getFullYear(), fw.getMonth(), fw.getDate(), 8, 0);
+      const c = [eve, day].filter(d => d > NOW).sort((x,y)=>x-y);
+      if(c.length) return c[0];
+    }
+    return null;
+  }
+  // 매달 첫 번째 토요일 hh:mm
+  function nextFirstSat(hh, mm){
+    for(let k=0;k<4;k++){
+      const b = new Date(NOW.getFullYear(), NOW.getMonth()+k, 1);
+      const d = new Date(b.getFullYear(), b.getMonth(), 1, hh, mm);
+      while(d.getDay() !== 6) d.setDate(d.getDate() + 1);
+      if(d > NOW) return d;
+    }
+    return null;
+  }
+
+  // active scheduled actions (paused ones excluded)
+  const ALERTS = [
+    {id:"a-arrival", em:"🎒", title:"평일 아침 등원 간략 알림", rule:"평일 · 오전 07:00",
+     next: nextWeekly([1,2,3,4,5],7,0), cat:"routine",
+     desc:"날씨·미세먼지·복장·준비물 네 줄만 — 등원 전에 한눈에 훑어보게."},
+    {id:"a-weather", em:"🌤️", title:"아이 등원 날씨·옷차림 안내", rule:"일~목 14:00",
+     next: nextWeekly([0,1,2,3,4],14,0), cat:"routine",
+     desc:"다음 날 복장·특별활동·급식 이염·계란 알레르기까지 한 번에 정리해."},
+    {id:"a-weekend", em:"🌤️", title:"주말 날씨·추천 복장", rule:"토·일 07:00",
+     next: nextWeekly([6,0],7,0), cat:"routine",
+     desc:"당일 날씨와 가족 외출 복장(첫째·둘째 포함)."},
+    {id:"a-soccer", em:"⚽", title:"월요일 축구 가방 챙기기", rule:"매주 월 08:00",
+     next: nextWeekly([1],8,0), cat:"routine",
+     desc:"축구화·신가드·양말·물통 빠뜨리지 않게 아침 8시에."},
+    {id:"a-kidsnote", em:"📋", title:"금요일 키즈노트 다음 주 공지", rule:"매주 금 18:00 · 20:00",
+     next: nextWeekly([5],18,0), cat:"routine",
+     desc:"키즈노트를 직접 조회해 등원 가이드·식단을 갱신하고 핵심만 요약해."},
+    {id:"a-art", em:"🎨", title:"미술학원 결제 알림", rule:"첫 평일 전날 18:00 · 당일 08:00",
+     next: nextFirstWeekdayPair(), cat:"routine",
+     desc:"매달 처음 맞는 평일 전날 저녁과 당일 아침에 미술학원 결제할 날이라고 알려줄게."},
+    {id:"a-soccerpay", em:"⚽", title:"축구학원 결제 알림", rule:"매달 첫 토요일 08:00",
+     next: nextFirstSat(8,0), cat:"routine",
+     desc:"매달 첫 번째 토요일 아침 8시, 축구학원 결제할 날이야."},
+    {id:"a-bonatz", em:"👗", title:"보나츠 옷 구매", rule:"한 번 · 12/06 09:00",
+     next: at("2026-12-06",9,0), cat:"once",
+     desc:"일요일 오전 9시 — 보나츠에서 옷 구매하기."},
+    {id:"a-formula", em:"🍼", title:"분유 구매 + 이유식 두 칸 만들기", rule:"한 번 · 12/06 09:00",
+     next: at("2026-12-06",9,0), cat:"once",
+     desc:"일요일 오전 9시 — 분유 사기, 볶아 둔 돼지고기로 이유식 두 칸 만들기까지 같이 알려줄게."},
+    {id:"a-santa", em:"🎅", title:"산타 구매 알림", rule:"한 번 · 12/07 11:00",
+     next: at("2026-12-07",11,0), cat:"once",
+     desc:"월요일 오전 11시 — 산타 살 시간이라고 알려줄게."},
+    {id:"a-wadiz", em:"🛍️", title:"와디즈 티오람 미니 플러스 구매 확인", rule:"한 번 · 12/07 14:00",
+     next: at("2026-12-07",14,0), cat:"once",
+     desc:"월요일 오후 2시 — 와디즈에서 티오람 미니 플러스 구매 확인하라고 알려줄게."},
+    {id:"a-netflix", em:"📺", title:"넷플릭스 호프 시청", rule:"한 번 · 12/09 17:00",
+     next: at("2026-12-09",17,0), cat:"once",
+     desc:"수요일 오후 5시 — 넷플릭스 《호프》 볼 시간이라고 알려줄게."},
+    {id:"a-clothes", em:"👕", title:"지인 줄 옷 챙기기", rule:"한 번 · 12/19 11:00",
+     next: at("2026-12-19",11,0), cat:"once",
+     desc:"지인 줄 옷 챙길 시간 알림."},
+    {id:"a-olive", em:"💄", title:"올리브영 기프티콘 만료 알림", rule:"한 번 · 12/23 10:00",
+     next: at("2026-12-23",10,0), cat:"once",
+     desc:"12/30 만료 — 일주일 전에 잊지 말고 쓰라고 알려줄게."},
+    {id:"a-signal2", em:"📺", title:"두 번째 시그널 몰아보기 알림", rule:"한 번 · 12/23 10:00",
+     next: at("2026-12-23",10,0), cat:"once",
+     desc:"《두 번째 시그널》 1~7회 몰아보기 시작 — 12/28(월) 밤 10시 최종회 방송."},
+    {id:"a-ieon", em:"🩺", title:"둘째 영유아검진 예약 알림", rule:"2027-02-12부터 총 10회",
+     next: at("2027-02-12",10,0), cat:"long",
+     desc:"3차 검진(12/13~2027/4/12) 마감 2달 전 알림. 8차까지 예약돼 있어."},
+    {id:"a-coupon", em:"📚", title:"무료출판 쿠폰 만료 알림", rule:"2027-02-10 · 05-21 · 08-29 10:00",
+     next: at("2027-02-10",10,0), cat:"long",
+     desc:"100일 연속일기 무료출판 쿠폰 3장 — 만료 2주 전마다 알려줄게(2/24 · 6/4 · 9/12 만료)."}
+  ];
+
+  // 이번 주 + 다음 주 등원 (12/4 ~ 12/11)
+  const KG = [
+    {date:"2026-12-07", dress:"축구복 (원복)", tone:"", acts:["⚽ 하원 후 축구 학원"],
+     prep:"📄 겨울방학 수요조사서 오늘까지 제출",
+     lunch:"현미밥 · 어묵쑥갓탕 · 채소한우불고기 · 연근조림 · 배추김치", snack:"치즈케이크 · 요구르트",
+     egg:false, stain:false, wx:"9° / 12°", wxi:"🌧️", rain:"94%",
+     morning:"아침 8시 10° · 등원~오전 이슬비(45%) · 오후 비(63%)",
+     air:"하루 종일 흐리고 비 · 미세먼지 확인 필요",
+     outfit:"축구복 위에 기모 맨투맨 + 방수 겉옷·우산 — 아침 10°, 종일 비"},
+    {date:"2026-12-08", dress:"체육복", tone:"", acts:["🚒 119안전센터와 함께하는 소방합동훈련 (전체 원아)","🎨 아이펠리체 명화 — 폴리네시아 하늘"],
+     prep:"📝 굿네이버스 보건영양 캠페인 활동지 오늘까지 제출",
+     lunch:"찰보리밥 · 오징어콩나물국 · 안동찜닭 · 청경채된장무침 · 깍두기", snack:"바나나 · 사과",
+     egg:false, stain:false, wx:"8° / 10°", wxi:"🌧️", rain:"95%",
+     morning:"아침 8시 8° · 등원 때 이슬비(53%) · 오후엔 구름(25%) — 하원 시간 공지 확인",
+     air:"등원 때 비, 오후엔 그침 · 미세먼지 확인 필요",
+     outfit:"체육복 + 얇은 내복, 방수 겉옷·우산 — 아침 이슬비, 하원 시간 공지 확인"},
+    {date:"2026-12-09", dress:"동복 체육복", tone:"warn", apron:"👩\u200d🍳 앞치마 챙기기 (English Cooking · 토마토 깍두기)",
+     acts:["🏥 건강체험관 현장학습 (첫째 반)","🧑\u200d🍳 English Cooking — 토마토 깍두기"],
+     lunch:"쌀밥 · 마파두부 · 치킨양상추샐러드 · 오렌지 · 배추김치", snack:"핫도그 · 요구르트",
+     egg:false, stain:false, wx:"5° / 8°", wxi:"🌦️", rain:"91%",
+     morning:"아침 8시 6° · 종일 이슬비(42~51%)",
+     air:"종일 이슬비 · 미세먼지 확인 필요",
+     outfit:"동복 체육복 + 내복, 방수 겉옷·우산 — 현장학습이라 평소 자유복 아님"},
+    {date:"2026-12-10", dress:"체육복", tone:"", acts:["🧩 탈무드 영재교육1 — 합이 ‘10’"],
+     lunch:"흑미밥 · 호박야채된장국 · 탕수육 · 고소한 김자반 · 백김치", snack:"로제스파게티",
+     egg:false, stain:false, wx:"4° / 8°", wxi:"🌦️", rain:"89%",
+     morning:"아침 8시 4° 흐림 · 오후 약한 비(32%)",
+     air:"흐리고 오후 약한 비 · 미세먼지 확인 필요",
+     outfit:"체육복 + 내복 + 도톰한 겉옷, 우산 — 아침 4°"},
+    {date:"2026-12-11", dress:"원복", tone:"", acts:["🪴 정원교육 — 크리스마스 화분 꾸미기","🧪 달리꿈&아키랜드 직업체험 — 바이러스 연구원"],
+     lunch:"수수밥 · 감자옹심이국 · 해물동그랑땡 · 가지무침 · 배추김치", snack:"야채죽 · 망고주스",
+     egg:false, stain:false, wx:"4° / 9°", wxi:"☁️", rain:"71%",
+     morning:"아침 8시 4° 구름 조금 · 낮에는 비 0%",
+     air:"구름 많고 낮엔 비 없음 · 미세먼지 확인 필요",
+     outfit:"원복 + 내복 + 도톰한 패딩 — 아침 4°, 우산 없어도 돼"}
+  ];
+
+  const WEEK = [
+    {date:"2026-12-05", wx:"3°/10°", i:"🌧️", ev:"<em>07:00</em> 주말 날씨 · <em>08:00</em> 축구결제 · 12:00 파티 · <em>20:00</em> 케이크"},
+    {date:"2026-12-06", wx:"9°/12°", i:"🌧️", ev:"<em>09:00</em> 분유·이유식 · 보나츠 옷 구매 · 비는 새벽에 그쳐"},
+    {date:"2026-12-07", wx:"9°/12°", i:"🌧️", ev:"축구복 · <em>08:00</em> 축구 가방 · 📄 수요조사서 마감 · <em>11:00</em> 산타 · <em>14:00</em> 티오람"},
+    {date:"2026-12-08", wx:"8°/10°", i:"🌧️", ev:"체육복 · 🚒 소방합동훈련 · 📝 굿네이버스 활동지 마감"},
+    {date:"2026-12-09", wx:"5°/8°", i:"🌦️", ev:"동복 체육복+앞치마 · 건강체험 현장학습 · English Cooking · <em>17:00</em> 호프"},
+    {date:"2026-12-10", wx:"4°/8°", i:"🌦️", ev:"체육복 · 탈무드 영재교육 ‘합이 10’"},
+    {date:"2026-12-11", wx:"4°/9°", i:"☁️", ev:"원복 · 🪴 크리스마스 화분 · 🧪 직업체험 · <em>18:00</em> 키즈노트"}
+  ];
+
+  const WX = [
+    {d:"12/05", w:"토", i:"🌧️", t:"3°/10°", p:"99%", wk:true},
+    {d:"12/06", w:"일", i:"🌧️", t:"9°/12°", p:"95%", wk:true},
+    {d:"12/07", w:"월", i:"🌧️", t:"9°/12°", p:"94%"},
+    {d:"12/08", w:"화", i:"🌧️", t:"8°/10°", p:"95%"},
+    {d:"12/09", w:"수", i:"🌦️", t:"5°/8°", p:"91%"},
+    {d:"12/10", w:"목", i:"🌦️", t:"4°/8°", p:"89%"},
+    {d:"12/11", w:"금", i:"☁️", t:"4°/9°", p:"71%"}
+  ];
+
+  // 주말 날씨·복장 (날짜가 지나면 가이드 카드에서 자동으로 빠짐)
+  const WEEKEND = [
+    {date:"2026-12-05", i:"🌧️", t:"3° / 10°", p:"99%", morning:"아침 7시 4° 흐림(비 0%) · 10시까지 흐림 · 11시부터 비 · 오후 4시 강한 비(90%)",
+     note:"08:00 축구학원 결제 · 12:00 친구 생일파티 · 20:00 딸기케이크 예약", outfit:"아침 3°라 경량패딩·긴팔+맨투맨/니트 — 오후 강한 비엔 방수 겉옷에 장우산 필수. 아이 장화·여벌 양말, 아기는 유모차 레인커버·아기띠 워머"},
+    {date:"2026-12-06", i:"🌧️", t:"9° / 12°", p:"95%", morning:"아침 8시 9° 구름 · 낮 12° · 비는 새벽에 그치고 저녁에 약한 비(40%)",
+     note:"09:00 분유 사기·이유식 두 칸 만들기 · 보나츠 옷 구매 알림 · 낮엔 비 소강 — 실내 위주로 움직이기", outfit:"겉옷은 방수 재킷, 아이 양말·수건 여분 챙기기"}
+  ];
+
+  // 오늘 이후 다가올 일정 (지난 날짜는 JS가 자동으로 뺀다)
+  const UPCOMING = [
+    {date:"2026-12-05", time:"08:00", em:"⚽", t:"축구학원 결제", s:"12월 첫 토요일 · 오늘 아침 8시 알림", k:"warn"},
+    {date:"2026-12-05", time:"12:00", em:"🎂", t:"첫째 친구 생일파티", s:"선물·포장 챙겨 출발 · 오후엔 비가 강해", k:"mint"},
+    {date:"2026-12-05", time:"20:00", em:"🍓", t:"딸기케이크 예약", s:"예약 오픈 시간 맞춰 걸기 · 오늘 밤 8시 알림", k:"warn"},
+    {date:"2026-12-06", time:"09:00", em:"🍼", t:"분유 구매 + 이유식 두 칸 만들기", s:"일요일 오전 9시 알림 — 볶아 둔 돼지고기로 두 칸", k:"lav"},
+    {date:"2026-12-06", time:"09:00", em:"👗", t:"보나츠 옷 구매", s:"일요일 오전 9시 한 번 더 알림 — 구매", k:"lav"},
+    {date:"2026-12-07", time:"08:00", em:"⚽", t:"월요일 축구 가방 챙기기", s:"축구화·신가드·양말·물통 — 하원 후 축구 학원", k:"mint"},
+    {date:"2026-12-07", time:"11:00", em:"🎅", t:"산타 구매", s:"오전 11시 알림 — 구매", k:"warn"},
+    {date:"2026-12-07", time:"14:00", em:"🛍️", t:"와디즈 티오람 미니 플러스 구매 확인", s:"오후 2시 알림 — 와디즈에서 구매 확인", k:"lav"},
+    {date:"2026-12-07", time:"종일", em:"📄", t:"겨울방학 수요조사서 제출 마감", s:"작성해서 월요일까지 유치원 제출 — 가방에 넣어 두기", k:"warn"},
+    {date:"2026-12-08", time:"종일", em:"🚒", t:"119안전센터 소방합동훈련 (전체 원아)", s:"하원 시간이 평소와 다를 수 있어 — 키즈노트 공지 확인", k:"warn"},
+    {date:"2026-12-08", time:"종일", em:"📝", t:"굿네이버스 보건영양 캠페인 활동지 제출", s:"아이와 영상 보고 활동지 완성해 화요일까지 제출", k:"warn"},
+    {date:"2026-12-09", time:"종일", em:"👩‍🍳", t:"동복 체육복 + 앞치마 — 건강체험관 현장학습 · English Cooking", s:"평소 수요일 자유복 대신 동복 체육복 · 토마토 깍두기 앞치마", k:"warn"},
+    {date:"2026-12-09", time:"17:00", em:"📺", t:"넷플릭스 《호프》 시청", s:"수요일 오후 5시 알림 — 호프 한 편 보기", k:"mint"},
+    {date:"2026-12-13", time:"종일", em:"🩺", t:"둘째 3차 영유아검진 기간 시작", s:"12/13~2027/4/12 · 예약 알림은 2027-02-12 10:00", k:"lav"},
+    {date:"2026-12-17", time:"종일", em:"🎅", t:"꼬마산타 영어노래 & 캐롤부르기 day (첫째 반)", s:"산타 모자·소품 챙길 수 있어 — 복장은 전날 안내", k:"lav"},
+    {date:"2026-12-19", time:"11:00", em:"👕", t:"지인 줄 옷 챙기기", s:"오전 11시 알림", k:""},
+    {date:"2026-12-23", time:"10:00", em:"💄", t:"올리브영 기프티콘 만료 임박", s:"12/30 만료 — 일주일 전 알림", k:"lav"},
+    {date:"2026-12-23", time:"10:00", em:"📺", t:"두 번째 시그널 몰아보기", s:"《두 번째 시그널》 1~7회 몰아보기 시작 · 12/28 최종회", k:"mint"},
+    {date:"2026-12-24", time:"종일", em:"❄️", t:"겨울방학식 · 우리반 놀이DAY", s:"오전 하원 — 방학 숙제·준비물 공지 확인", k:"warn"}
+  ];
+
+  // 오늘(12/5) 챙길 것만 — 내일 이후는 UPCOMING(다가올 일정)에만 둔다 (시간순, id는 항목에 고정)
+  const CHECKS = [
+    {id:"d1205-2", t:"⚽ 08:00 축구학원 결제", s:"12월 첫 토요일 · 아침 8시 알림"},
+    {id:"d1205-4", t:"🎂 12:00 첫째 친구 생일파티", s:"선물·포장 챙겨 출발 · 오후엔 비가 강해"},
+    {id:"d1205-1", t:"🍓 20:00 딸기케이크 예약", s:"예약 오픈 시간 맞춰 걸기 · 밤 8시 알림"}
+  ];
+
+  const CHECKUP = [
+    ["건강 1차","생후 14~35일","—","—","—","수검 완료",1],
+    ["건강 2차","생후 4~6개월","—","—","—","수검 완료",1],
+    ["건강 3차","생후 9~12개월","2026.12.13 ~ 2027.04.12","2027-04-12","2027-02-12 (금) 10:00","대상 · 다음",2],
+    ["건강 4차","생후 18~24개월","2027.09.13 ~ 2028.04.12","2028-04-12","2028-02-12 (토) 10:00","예정",0],
+    ["구강 1차","생후 18~29개월","2027.09.13 ~ 2028.09.12","2028-09-12","2028-07-12 (수) 10:00","예정",0],
+    ["건강 5차","생후 30~36개월","2028.09.13 ~ 2029.04.12","2029-04-12","2029-02-12 (월) 10:00","예정",0],
+    ["구강 2차","생후 30~41개월","2028.09.13 ~ 2029.09.12","2029-09-12","2029-07-12 (목) 10:00","예정",0],
+    ["건강 6차","생후 42~48개월","2029.09.13 ~ 2030.04.12","2030-04-12","2030-02-12 (화) 10:00","예정",0],
+    ["구강 3차","생후 42~53개월","2029.09.13 ~ 2030.09.12","2030-09-12","2030-07-12 (금) 10:00","예정",0],
+    ["건강 7차","생후 54~60개월","2030.09.13 ~ 2031.04.12","2031-04-12","2031-02-12 (수) 10:00","예정",0],
+    ["구강 4차","생후 54~65개월","2030.09.13 ~ 2031.09.12","2031-09-12","2031-07-12 (토) 10:00","예정",0],
+    ["건강 8차","생후 66~71개월","2031.09.13 ~ 2032.03.12","2032-03-12","2032-01-12 (월) 10:00","예정",0]
+  ];
+
+  /* ---------------------------------------------------------------- helpers */
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+  function whenLabel(d){
+    if(!d) return {text:"—", cls:""};
+    const diff = dayDiff(d, NOW);
+    const hhmm = pad(d.getHours())+":"+pad(d.getMinutes());
+    if(diff === 0) return {text:"오늘 "+hhmm, cls: d < NOW ? "past" : "today"};
+    if(diff === 1) return {text:"내일 "+hhmm, cls:""};
+    if(diff === -1) return {text:"어제 "+hhmm, cls:"past"};
+    if(diff > 1 && diff <= 6) return {text:(d.getMonth()+1)+"/"+d.getDate()+" ("+WD[d.getDay()]+") "+hhmm, cls:""};
+    if(diff < 0) return {text:(d.getMonth()+1)+"/"+d.getDate()+" 지남", cls:"past"};
+    return {text:d.getFullYear()+"-"+(pad(d.getMonth()+1))+"-"+pad(d.getDate())+" "+hhmm, cls:""};
+  }
+  function dday(d){
+    if(!d) return "";
+    const diff = dayDiff(d, NOW);
+    if(diff === 0) return "D-DAY";
+    if(diff === 1) return "D-1";
+    if(diff > 1) return "D-"+diff;
+    return "지남";
+  }
+
+  /* ---------------------------------------------------------------- clock */
+  function tickClock(){
+    const n = new Date();
+    $("#clock").textContent = pad(n.getHours())+":"+pad(n.getMinutes());
+    $("#todayDate").textContent = n.getFullYear()+"년 "+(n.getMonth()+1)+"월 "+n.getDate()+"일 "+WD[n.getDay()]+"요일";
+  }
+  tickClock(); setInterval(tickClock, 20000);
+
+  /* ---------------------------------------------------------------- next alert */
+  function upcoming(){
+    const list = ALERTS.filter(a=>a.next).slice().sort((a,b)=>a.next-b.next);
+    return list.find(a=>a.next > NOW) || list[list.length-1];
+  }
+  function fmtGap(ms){
+    const m = Math.max(0, Math.round(ms/60000));
+    if(m < 60) return m+"분 뒤";
+    const h = Math.floor(m/60), mm = m%60;
+    if(h < 24) return h+"시간 "+(mm?mm+"분 ":"")+"뒤";
+    return Math.floor(h/24)+"일 "+(h%24)+"시간 뒤";
+  }
+  function tickNext(){
+    const a = upcoming();
+    if(!a){ $("#nextChipText").textContent = "없음"; return; }
+    const gap = a.next - NOW;
+    const sameDay = dayDiff(a.next, NOW) === 0;
+    $("#nextChipText").textContent = (sameDay ? "오늘 " : "") +
+      pad(a.next.getHours())+":"+pad(a.next.getMinutes()) + " · " + fmtGap(gap);
+    $("#nextChip").title = a.title + " · " + fmtGap(gap);
+  }
+  tickNext();
+
+  /* ---------------------------------------------------------------- stats */
+  const todayLeft = ALERTS.filter(a => a.next && dayDiff(a.next, NOW) === 0 && a.next > NOW);
+  $("#statToday").innerHTML = todayLeft.length + "<small>건</small>";
+  $("#statStain").innerHTML = "12/7~11 <small>없음</small>";
+  $("#statActive").innerHTML = ALERTS.length + "<small>개</small>";
+  $("#alertCount").textContent = ALERTS.length;
+  $("#activeTag").textContent = ALERTS.length + "개";
+  const footActive = $("#footActive"); if(footActive) footActive.textContent = ALERTS.length + "개";
+
+  /* ---------------------------------------------------------------- today timeline */
+  (function(){
+    const items = ALERTS.filter(a => a.next && dayDiff(a.next, NOW) === 0)
+      .sort((a,b)=>a.next-b.next);
+    $("#todayTag").textContent = (NOW.getMonth()+1)+"/"+NOW.getDate()+" ("+WD[NOW.getDay()]+")";
+    const ul = $("#todayList");
+    if(!items.length){ $("#todayEmpty").hidden = false; return; }
+    ul.innerHTML = items.map(a=>{
+      const t = pad(a.next.getHours())+":"+pad(a.next.getMinutes());
+      const past = a.next < NOW;
+      return '<li class="'+(past?"past":"now")+'"><span class="tm">'+t+'</span><span class="dot"></span>'+
+        '<div class="body"><strong>'+a.em+" "+esc(a.title)+'</strong><span>'+esc(a.desc)+'</span></div></li>';
+    }).join("");
+  })();
+
+  /* ---------------------------------------------------------------- week strip */
+  $("#weekStrip").innerHTML = WEEK.map(w=>{
+    const [y,m,d] = w.date.split("-").map(Number);
+    const dt = new Date(y,m-1,d);
+    const dow = dt.getDay();
+    const cls = ["day", dayDiff(dt,NOW)===0?"today":"", dow===0?"sun":dow===6?"sat":""].join(" ");
+    return '<div class="'+cls+'"><div class="dw"><span>'+(m)+"/"+d+'</span><i>'+WD[dow]+'</i></div>'+
+      '<div class="wx">'+w.i+" "+w.wx+'</div><div class="ev">'+w.ev+'</div></div>';
+  }).join("");
+
+  /* ---------------------------------------------------------------- weather */
+  $("#wxDays").innerHTML = WX.map(w=>'<div class="wx-day'+(w.wk?" weekend":"")+'"><div class="dd">'+w.d+' '+w.w+'</div>'+
+    '<div class="ii">'+w.i+'</div><div class="tt">'+w.t+'</div><div class="pp">☔ '+w.p+'</div></div>').join("");
+
+  /* ---------------------------------------------------------------- checklist */
+  const KEY = "pickle-office-check-v1";
+  let state = {};
+  try{ state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ state = {}; }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+  function renderChecks(){
+    $("#checkList").innerHTML = CHECKS.map(c=>{
+      const on = !!state[c.id];
+      return '<li class="'+(on?"done":"")+'"><input type="checkbox" id="'+c.id+'" data-c="'+c.id+'" '+(on?"checked":"")+
+        '><label for="'+c.id+'">'+esc(c.t)+'<small>'+esc(c.s)+'</small></label></li>';
+    }).join("");
+    const done = CHECKS.filter(c=>state[c.id]).length;
+    $("#checkCount").textContent = done+" / "+CHECKS.length;
+    $("#checkBar").style.width = Math.round(done/CHECKS.length*100)+"%";
+  }
+  renderChecks();
+  $("#checkList").addEventListener("change", e=>{
+    const cb = e.target.closest("input[type=checkbox]");
+    if(!cb) return;
+    state[cb.dataset.c] = cb.checked;
+    save(); renderChecks();
+  });
+
+  /* ---------------------------------------------------------------- alerts */
+  function renderAlerts(filter){
+    const list = ALERTS.filter(a=>{
+      if(filter==="all") return true;
+      if(filter==="today") return a.next && dayDiff(a.next,NOW)===0;
+      if(filter==="week") return a.next && dayDiff(a.next,NOW)>=0 && dayDiff(a.next,NOW)<=7;
+      if(filter==="month") return a.next && a.next.getMonth()===11 && a.next.getFullYear()===2026;
+      if(filter==="routine") return a.cat==="routine";
+      return true;
+    }).sort((a,b)=>(a.next||0)-(b.next||0));
+    const box = $("#alerts");
+    if(!list.length){ box.innerHTML = '<p class="none">이 조건에 맞는 알림은 없어.</p>'; return; }
+    box.innerHTML = list.map(a=>{
+      const w = whenLabel(a.next);
+      return '<article class="alert'+(w.cls==="past"?" past":"")+'"><div class="em">'+a.em+'</div><div class="ac">'+
+        '<h4>'+esc(a.title)+'<span class="when '+w.cls+'">'+w.text+'</span></h4>'+
+        '<p>'+esc(a.desc)+'</p><div class="rule-txt">🔁 '+esc(a.rule)+'</div></div></article>';
+    }).join("");
+  }
+  renderAlerts("all");
+  $("#filters").addEventListener("click", e=>{
+    const b = e.target.closest(".f"); if(!b) return;
+    document.querySelectorAll("#filters .f").forEach(x=>x.classList.toggle("on", x===b));
+    renderAlerts(b.dataset.filter);
+  });
+
+  /* ---------------------------------------------------------------- checkup table */
+  $("#chkTable").innerHTML = CHECKUP.map(r=>{
+    const hl = r[6]===2 ? ' class="hl"' : (r[6]===1 ? ' class="done-td"' : "");
+    return '<tr'+hl+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td></tr>';
+  }).join("");
+
+  /* ---------------------------------------------------------------- 등원 가이드 · 일주일치 (두 탭 공용) */
+  (function(){
+    const md = iso => { const [y,m,d] = iso.split("-").map(Number); const dt = new Date(y,m-1,d);
+      return {y:y, m:m, d:d, dt:dt, wd:WD[dt.getDay()]}; };
+    const dayName = iso => { const o = md(iso); return o.m+"/"+o.d+' <i>('+o.wd+')</i>'; };
+    const badge = iso => { const diff = dayDiff(md(iso).dt, NOW);
+      if(diff === 0) return {t:"오늘", c:"g-badge today"};
+      if(diff === 1) return {t:"내일", c:"g-badge"};
+      return {t:"D-"+diff, c:"g-badge"};
+    };
+
+    const dayCard = k => {
+      const diff = dayDiff(md(k.date).dt, NOW);
+      const b = badge(k.date);
+      const cls = diff === 0 ? "today" : diff === 1 ? "next" : "";
+      const chips = [];
+      if(k.stain) chips.push('<span class="mini warn">🍜 이염 주의</span>');
+      if(k.apron) chips.push('<span class="mini apron">👩‍🍳 앞치마 챙기기</span>');
+      if(k.egg === null) chips.push('<span class="mini">🥚 식단 미정 · 금요일 공지</span>');
+      else chips.push(k.egg ? '<span class="mini warn">🥚 계란 간식</span>' : '<span class="mini">🥚 계란 없음</span>');
+      return '<article class="g-col '+cls+'">'+
+        '<div class="g-date"><span class="'+b.c+'">'+b.t+'</span>'+dayName(k.date)+'</div>'+
+        '<span class="dress '+(k.tone||"")+'">👕 '+esc(k.dress)+'</span>'+
+        (k.apron ? '<div class="g-row prep"><b>준비물</b>'+esc(k.apron)+'</div>' : '')+
+        (k.prep ? '<div class="g-row due"><b>제출</b>'+esc(k.prep)+'</div>' : '')+
+        '<div class="g-wx"><b>날씨</b><span class="t">'+k.wxi+' '+k.wx+'</span>'+
+          '<span class="s">☔ '+k.rain+' · '+esc(k.morning)+'</span></div>'+
+        '<div class="g-row"><b>활동</b>'+k.acts.map(a=>esc(a)).join("<br>")+'</div>'+
+        '<div class="g-row"><b>점심</b>'+esc(k.lunch)+'</div>'+
+        '<div class="g-row"><b>오후 간식</b>'+esc(k.snack)+'</div>'+
+        '<div class="g-outfit"><b>👕 추천 옷차림</b>'+esc(k.outfit)+'</div>'+
+        '<div class="g-chips">'+chips.join("")+'</div>'+
+      '</article>';
+    };
+
+    const wkCard = w => {
+      const diff = dayDiff(md(w.date).dt, NOW);
+      const b = diff === 0 ? {t:"오늘", c:"g-badge today"} : (diff === 1 ? {t:"내일", c:"g-badge"} : {t:"주말", c:"g-badge holiday"});
+      return '<article class="g-col weekend'+(diff===0?" today":"")+'">'+
+        '<div class="g-date"><span class="'+b.c+'">'+b.t+'</span>'+dayName(w.date)+'</div>'+
+        '<div class="g-wx"><b>날씨</b><span class="t">'+w.i+' '+w.t+'</span>'+
+          '<span class="s">☔ '+w.p+' · '+esc(w.morning)+'</span></div>'+
+        '<div class="g-row"><b>일정</b>'+esc(w.note)+'</div>'+
+        '<div class="g-outfit"><b>🧥 추천 옷차림</b>'+esc(w.outfit)+'</div>'+
+        '<div class="g-chips"><span class="mini">🏠 주말 · 유치원 없음</span></div>'+
+      '</article>';
+    };
+
+    const today = ymd(NOW);
+    const days = KG.filter(k => k.date >= today);
+    const wknd = WEEKEND.filter(w => w.date >= today);
+    const dayHTML = days.length ? days.map(dayCard).join("")
+      : '<p class="empty">이번 주 남은 등원일은 없어 — 다음 주 등원 안내는 금요일 키즈노트 알림으로 와.</p>';
+    const wkHTML = wknd.length ? wknd.map(wkCard).join("")
+      : '<p class="empty">주말 예보는 토요일 아침 8시 알림으로 다시 채워져.</p>';
+
+    [["#guideGrid", dayHTML], ["#kindGuide", dayHTML], ["#guideWkend", wkHTML], ["#kindWkend", wkHTML]]
+      .forEach(function(pair){ const el = $(pair[0]); if(el) el.innerHTML = pair[1]; });
+
+    const keys = [];
+    if(days.length){
+      if(today <= "2026-11-30") keys.push('<span class="key blue">🪥 새 칫솔 1개 · 이름 기재</span>');
+      days.forEach(k=>{ const o = md(k.date);
+        keys.push('<span class="key '+(k.stain?"warn":"")+'">'+o.m+"/"+o.d+" ("+o.wd+") · "+esc(k.dress.replace(/\s*\(.*\)$/,"").split(" ").slice(0,2).join(" "))+'</span>');
+      });
+      if(days.length && days.every(k=>k.egg === false)) keys.push('<span class="key mint">🥚 오후 간식 계란 없음</span>');
+      if(days.some(k=>k.egg === null)) keys.push('<span class="key">🥚🍜 식단은 금요일 키즈노트 공지로 확인</span>');
+      if(days.some(k=>k.stain)) keys.push('<span class="key warn">🍜 이염 메뉴 있는 날 — 어두운 옷</span>');
+      days.filter(k=>k.apron).forEach(k=>{ const o = md(k.date);
+        keys.push('<span class="key apron">👩‍🍳 '+o.m+"/"+o.d+"("+o.wd+") 앞치마 챙기기"+(/\(English Cooking\)/.test(k.apron)?" · English Cooking":"")+'</span>');
+      });
+      days.filter(k=>k.prep).forEach(k=>{ const o = md(k.date);
+        keys.push('<span class="key warn">'+esc(k.prep)+" · "+o.m+"/"+o.d+"("+o.wd+")"+'</span>');
+      });
+      if(days.some(k=>parseInt(k.rain,10) >= 50)) keys.push('<span class="key">☔ 주말·다음 주 비 소식 — 우산·방수 겉옷</span>');
+    }
+    const keyHTML = keys.length ? '<b>이번 주 핵심</b>'+keys.join("") : "";
+    ["#weekKey", "#kindKey"].forEach(function(sel){ const el = $(sel); if(el) el.innerHTML = keyHTML; });
+  })();
+
+  /* ---------------------------------------------------------------- 다가올 일정 */
+  (function(){
+    const rows = UPCOMING.map(u=>{ const [y,m,d] = u.date.split("-").map(Number);
+        return Object.assign({}, u, {dt:new Date(y,m-1,d)}); })
+      .filter(u => u.dt >= startOfDay(NOW))
+      .sort((a,b)=> (a.dt - b.dt) || a.time.localeCompare(b.time));
+    $("#upTag").textContent = rows.length ? "오늘 이후 "+rows.length+"건" : "예정 없음";
+    if(!rows.length){ $("#upList").innerHTML = '<li class="up-none">오늘 이후 일정은 아직 없어 — 새 일정이 생기면 여기에 쌓여.</li>'; return; }
+    $("#upList").innerHTML = rows.map(u=>{
+      const diff = dayDiff(u.dt, NOW);
+      const dd = diff === 0 ? "오늘" : diff === 1 ? "내일" : "D-"+diff;
+      return '<li'+(diff<=1?' class="soon"':'')+'>'+
+        '<span class="dd'+(diff===0?" today":"")+'"><b>'+dd+'</b><span>'+(u.dt.getMonth()+1)+"/"+u.dt.getDate()+" ("+WD[u.dt.getDay()]+")</span></span>"+
+        '<span class="bd"><strong><span aria-hidden="true">'+u.em+'</span>'+esc(u.t)+'</strong><small>'+esc(u.s)+'</small></span>'+
+        '<span class="tag2 '+(u.k||"")+'">'+u.time+'</span></li>';
+    }).join("");
+  })();
+
+  /* ---------------------------------------------------------------- tabs */
+  const TABS = ["tab-today","tab-kinder","tab-alerts","tab-kids"];
+  function showTab(id){
+    TABS.forEach(t=>{
+      const el = document.getElementById(t);
+      const btn = document.getElementById("tb-"+t.replace("tab-",""));
+      const on = t===id;
+      el.hidden = !on;
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      if(on){ el.classList.remove("fadein"); void el.offsetWidth; el.classList.add("fadein"); }
+    });
+    if(location.hash.slice(1) !== id){
+      try{ history.replaceState(null,"","#"+id); }catch(e){}
+    }
+  }
+  document.querySelectorAll(".tab").forEach(b=>{
+    b.addEventListener("click", ()=>showTab(b.dataset.tab));
+    b.addEventListener("keydown", e=>{
+      if(e.key!=="ArrowRight" && e.key!=="ArrowLeft") return;
+      const list = Array.from(document.querySelectorAll(".tab"));
+      const i = list.indexOf(b);
+      const n = list[(i + (e.key==="ArrowRight"?1:list.length-1)) % list.length];
+      n.focus(); showTab(n.dataset.tab); e.preventDefault();
+    });
+  });
+
+  /* ---------------------------------------------------------------- pickle bubble */
+  const BUBBLES = {
+    hello: function(){
+      const h = NOW.getHours();
+      const g = h<11 ? "좋은 아침이야!" : h<17 ? "오늘도 잘 부탁해!" : h<22 ? "저녁까지 화이팅!" : "늦은 시간까지 수고 많아.";
+      return "엄마, "+g+" 오늘 알림은 "+todayLeft.length+"개 남았어.";
+    },
+    today: function(){
+      const t = ALERTS.filter(a=>a.next && dayDiff(a.next,NOW)===0 && a.next>NOW).sort((a,b)=>a.next-b.next);
+      if(!t.length) return "오늘 남은 알림은 없어. 내일 아침에 다시 만나!";
+      const first = t[0];
+      return "오늘 "+pad(first.next.getHours())+":"+pad(first.next.getMinutes())+" "+first.title+
+        (t.length>1 ? " 외 "+(t.length-1)+"개" : "") + " 챙기자!";
+    },
+    week: function(){
+      return "오늘은 토요일 — 아침 4° 흐림이다가 11시부터 비, 오후 4시엔 강하게 쏟아져(90%). 아침 8시 축구학원 결제, 12시 친구 생일파티, 밤 8시 케이크 예약 — 나갈 땐 방수 겉옷에 장우산 챙겨. 내일은 새벽 비가 그치고 낮 12°, 아침 9시엔 분유·이유식이랑 보나츠 옷 구매까지. 다음 주는 월~목 약한 비야. 12/13(일) 아침은 -2°까지 떨어져.";
+    }
+  };
+  let bubbleTimer = null;
+  function say(text, sticky){
+    const b = $("#bubble");
+    $("#bubbleText").textContent = text;
+    b.classList.add("show");
+    clearTimeout(bubbleTimer);
+    if(!sticky) bubbleTimer = setTimeout(()=>b.classList.remove("show"), 7000);
+  }
+  const BKEYS = ["hello","today","week"];
+  let bIdx = 0;
+  function setBubble(i){
+    bIdx = (i + BKEYS.length) % BKEYS.length;
+    const k = BKEYS[bIdx];
+    document.querySelectorAll("[data-bubble]").forEach(x=>x.classList.toggle("on", x.dataset.bubble===k));
+    say(BUBBLES[k](), true);
+  }
+  document.querySelectorAll("[data-bubble]").forEach(btn=>{
+    btn.addEventListener("click", ()=>setBubble(BKEYS.indexOf(btn.dataset.bubble)));
+  });
+  const pickle = document.getElementById("pickle");
+  if(pickle){
+    pickle.addEventListener("mouseenter", ()=>{
+      if(!$("#bubble").classList.contains("show")) say("엄마, 부르면 달려갈게!", false);
+    });
+    pickle.addEventListener("click", ()=>{
+      pickle.classList.remove("pop"); void pickle.offsetWidth; pickle.classList.add("pop");
+      setBubble(bIdx + 1);
+    });
+    pickle.addEventListener("animationend", ()=>pickle.classList.remove("pop"));
+    pickle.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pickle.click(); } });
+  }
+  setTimeout(()=>say(BUBBLES.hello(), false), 900);
+
+  /* ---------------------------------------------------------------- goto hotspots */
+  document.querySelectorAll("[data-goto]").forEach(el=>{
+    const go = ()=>{
+      const target = el.dataset.goto;
+      if(target === "pickle"){ if(pickle){ pickle.click(); } return; }
+      showTab(target);
+      window.scrollTo({top:0, behavior:"smooth"});
+    };
+    el.addEventListener("click", go);
+    el.addEventListener("keydown", e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); go(); } });
+  });
+
+  /* ---------------------------------------------------------------- big text */
+  const bigBtn = $("#bigBtn");
+  let big = false;
+  try{ big = localStorage.getItem("pickle-office-big")==="1"; }catch(e){}
+  if(big){ document.body.classList.add("big"); bigBtn.setAttribute("aria-pressed","true"); }
+  bigBtn.addEventListener("click", ()=>{
+    big = !big;
+    document.body.classList.toggle("big", big);
+    bigBtn.setAttribute("aria-pressed", big ? "true":"false");
+    try{ localStorage.setItem("pickle-office-big", big ? "1":"0"); }catch(e){}
+  });
+
+  /* ---------------------------------------------------------------- init tab from hash */
+  const h = location.hash.slice(1);
+  showTab(TABS.indexOf(h)>=0 ? h : "tab-today");
+  if(h){ addEventListener("load", ()=>window.scrollTo(0,0)); setTimeout(()=>window.scrollTo(0,0), 250); }   // a #panel in the URL jumps past the header/room on load
+  setInterval(tickNext, 30000);
+})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  addEventListener("load", ()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
